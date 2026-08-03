@@ -98,7 +98,7 @@ The current focus is building the core metronome engine before moving on to the 
 
 # About
 
-LionBeat is a personal passion project created by Maks Leone.
+LionBeat is a personal passion project created by Maks Leone and Michal Bruder.
 
 It combines two things I enjoy most:
 
