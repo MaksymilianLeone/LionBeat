@@ -1,20 +1,222 @@
-<ion-header [translucent]="true">
+<ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+    <ion-title>🦁 LionBeat</ion-title>
+
+    <ion-badge
+      slot="end"
+      color="warning"
+      class="prototype-badge"
+    >
+      Prototype
+    </ion-badge>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <main class="page-container">
+    <section class="intro">
+      <p class="eyebrow">SONG-AWARE METRONOME</p>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
-  </div>
+      <h1>Keep up with your music.</h1>
+
+      <p class="intro-description">
+        Build complete song structures with different tempos, bar counts and
+        time signatures.
+      </p>
+    </section>
+
+    <ion-card class="metronome-card">
+      <ion-card-header>
+        <ion-card-subtitle>
+          Current tempo
+        </ion-card-subtitle>
+
+        <ion-card-title class="tempo-display">
+          {{ bpm }}
+          <span>BPM</span>
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="tempo-controls">
+          <ion-button
+            type="button"
+            fill="outline"
+            shape="round"
+            aria-label="Decrease tempo"
+            (click)="decreaseBpm()"
+          >
+            −
+          </ion-button>
+
+          <ion-range
+            [min]="minimumBpm"
+            [max]="maximumBpm"
+            [value]="bpm"
+            [pin]="true"
+            [snaps]="true"
+            (ionChange)="onBpmChanged($event)"
+          ></ion-range>
+
+          <ion-button
+            type="button"
+            fill="outline"
+            shape="round"
+            aria-label="Increase tempo"
+            (click)="increaseBpm()"
+          >
+            +
+          </ion-button>
+        </div>
+
+        <div
+          class="beat-display"
+          aria-label="Current beat"
+        >
+          @for (
+            beat of [1, 2, 3, 4];
+            track beat
+          ) {
+            <div
+              class="beat"
+              [class.active]="currentBeat === beat"
+              [class.downbeat]="beat === 1"
+            >
+              {{ beat }}
+            </div>
+          }
+        </div>
+
+        <div class="playback-controls">
+          <ion-button
+            type="button"
+            size="large"
+            shape="round"
+            [disabled]="isInitializingAudio"
+            (click)="togglePlayback()"
+          >
+            {{ isPlaying ? 'Pause' : 'Start' }}
+          </ion-button>
+
+          <ion-button
+            type="button"
+            size="large"
+            shape="round"
+            fill="outline"
+            color="medium"
+            (click)="stop()"
+          >
+            Stop
+          </ion-button>
+        </div>
+
+        @if (isInitializingAudio) {
+          <p class="status-message">
+            Loading audio…
+          </p>
+        }
+
+        @if (audioError) {
+          <div
+            class="audio-error"
+            role="alert"
+          >
+            <strong>Audio error:</strong>
+            {{ audioError }}
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <section class="song-preview">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DEMO ARRANGEMENT</p>
+          <h2>Midnight Roar</h2>
+        </div>
+
+        <ion-badge color="primary">
+          {{ sections.length }} sections
+        </ion-badge>
+      </div>
+
+      <div class="section-grid">
+        @for (
+          section of sections;
+          track section.name;
+          let index = $index
+        ) {
+          <ion-card class="section-card">
+            <ion-card-header>
+              <ion-card-subtitle>
+                Section {{ index + 1 }}
+              </ion-card-subtitle>
+
+              <ion-card-title>
+                {{ section.name }}
+              </ion-card-title>
+            </ion-card-header>
+
+            <ion-card-content>
+              <div class="section-details">
+                <span>{{ section.bars }} bars</span>
+                <span>{{ section.bpm }} BPM</span>
+                <span>{{ section.timeSignature }}</span>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        }
+      </div>
+    </section>
+
+    <section class="audio-test-panel">
+      <div>
+        <p class="eyebrow">DEVELOPER TOOLS</p>
+        <h2>Audio engine test</h2>
+      </div>
+
+      <p>
+        These temporary controls directly validate the Web Audio engine.
+      </p>
+
+      <div class="audio-test-actions">
+        <ion-button
+          type="button"
+          size="small"
+          fill="outline"
+          [disabled]="isInitializingAudio"
+          (click)="testSound('click')"
+        >
+          Test Click
+        </ion-button>
+
+        <ion-button
+          type="button"
+          size="small"
+          fill="outline"
+          color="warning"
+          [disabled]="isInitializingAudio"
+          (click)="testSound('accent')"
+        >
+          Test Accent
+        </ion-button>
+
+        <ion-button
+          type="button"
+          size="small"
+          fill="outline"
+          color="success"
+          [disabled]="isInitializingAudio"
+          (click)="testScheduledBar()"
+        >
+          Test 4 Beats
+        </ion-button>
+      </div>
+    </section>
+
+    <p class="prototype-note">
+      Continuous playback currently uses a prototype timer. Accurate look-ahead
+      scheduling will replace it in the metronome scheduler issue.
+    </p>
+  </main>
 </ion-content>
