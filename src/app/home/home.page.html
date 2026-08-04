@@ -1,20 +1,158 @@
-<ion-header [translucent]="true">
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>
-      Blank
+      <span class="brand-mark">🦁</span>
+      LionBeat
     </ion-title>
+
+    <ion-badge slot="end" color="warning">
+      Prototype
+    </ion-badge>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <main class="page-shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">SONG-AWARE METRONOME</p>
+        <h1>Keep up with your music.</h1>
+        <p class="hero-description">
+          Build sections, change tempo and practise the whole arrangement
+          without stopping between parts.
+        </p>
+      </div>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
-  </div>
+      <ion-icon
+        class="hero-icon"
+        name="musical-notes-outline"
+        aria-hidden="true"
+      ></ion-icon>
+    </section>
+
+    <ion-card class="metronome-card">
+      <ion-card-header>
+        <ion-card-subtitle>Current tempo</ion-card-subtitle>
+
+        <ion-card-title class="tempo-display">
+          {{ bpm() }}
+          <span>BPM</span>
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="tempo-controls">
+          <ion-button
+            fill="outline"
+            shape="round"
+            aria-label="Decrease tempo"
+            (click)="decreaseBpm()"
+          >
+            <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
+          </ion-button>
+
+          <ion-range
+            [min]="minimumBpm"
+            [max]="maximumBpm"
+            [value]="bpm()"
+            [pin]="true"
+            [snaps]="true"
+            (ionChange)="onBpmChanged($event)"
+          ></ion-range>
+
+          <ion-button
+            fill="outline"
+            shape="round"
+            aria-label="Increase tempo"
+            (click)="increaseBpm()"
+          >
+            <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+          </ion-button>
+        </div>
+
+        <div class="beat-display" aria-label="Current beat">
+          @for (beat of [1, 2, 3, 4]; track beat) {
+            <div
+              class="beat"
+              [class.active]="currentBeat() === beat"
+              [class.downbeat]="beat === 1"
+            >
+              {{ beat }}
+            </div>
+          }
+        </div>
+
+        <div class="playback-controls">
+          <ion-button
+            size="large"
+            shape="round"
+            (click)="togglePlayback()"
+          >
+            <ion-icon
+              slot="start"
+              [name]="isPlaying() ? 'pause-outline' : 'play-outline'"
+            ></ion-icon>
+
+            {{ isPlaying() ? 'Pause' : 'Start' }}
+          </ion-button>
+
+          <ion-button
+            size="large"
+            shape="round"
+            fill="outline"
+            color="medium"
+            (click)="stop()"
+          >
+            <ion-icon slot="start" name="stop-outline"></ion-icon>
+            Stop
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <section class="song-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DEMO ARRANGEMENT</p>
+          <h2>Midnight Roar</h2>
+        </div>
+
+        <ion-badge color="primary">
+          {{ sections.length }} sections
+        </ion-badge>
+      </div>
+
+      <div class="section-grid">
+        @for (section of sections; track section.name; let index = $index) {
+          <ion-card class="section-card">
+            <ion-card-header>
+              <ion-card-subtitle>
+                Section {{ index + 1 }}
+              </ion-card-subtitle>
+
+              <ion-card-title>
+                {{ section.name }}
+              </ion-card-title>
+            </ion-card-header>
+
+            <ion-card-content>
+              <div class="section-details">
+                <span>{{ section.bars }} bars</span>
+                <span>{{ section.bpm }} BPM</span>
+                <span>4/4</span>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        }
+      </div>
+    </section>
+  </main>
 </ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <p class="footer-text">
+      Prototype playback uses a visual timer. Accurate audio scheduling comes next.
+    </p>
+  </ion-toolbar>
+</ion-footer>
